@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobAutopilot — Automated Job Applications</title>
+<style>
+:root{--bg:#0a0c14;--sur:#131726;--sur2:#1c2035;--sur3:#232840;--bor:#2a2f4a;--acc:#6366f1;--acc2:#818cf8;--grn:#10b981;--yel:#f59e0b;--red:#ef4444;--pur:#8b5cf6;--txt:#e2e8f0;--mut:#64748b;--r:12px;--r2:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);display:flex;height:100vh;overflow:hidden}
+/* SIDEBAR */
+.sidebar{width:220px;background:var(--sur);border-right:1px solid var(--bor);display:flex;flex-direction:column;padding:0;flex-shrink:0}
+.logo{padding:20px 18px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bor)}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--acc),var(--pur));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.logo-text{font-size:1rem;font-weight:800;letter-spacing:-.5px}
+.logo-sub{font-size:.65rem;color:var(--mut);display:block}
+.nav-section{padding:12px 10px 4px;font-size:.65rem;color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r2);cursor:pointer;border:none;background:none;color:var(--mut);font-size:.87rem;width:calc(100% - 16px);margin:2px 8px;text-align:left;transition:.15s}
+.nav:hover{background:var(--sur2);color:var(--txt)}
+.nav.active{background:rgba(99,102,241,.15);color:var(--acc);font-weight:600}
+.nav-icon{font-size:1rem;width:18px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--acc);color:#fff;font-size:.65rem;padding:1px 5px;border-radius:10px;font-weight:700}
+.sidebar-footer{margin-top:auto;padding:14px 16px;border-top:1px solid var(--bor)}
+.gmail-status{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--mut)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--mut);flex-shrink:0}
+.status-dot.connected{background:var(--grn)}
+/* MAIN */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{padding:14px 28px;border-bottom:1px solid var(--bor);display:flex;align-items:center;justify-content:space-between;background:var(--sur);flex-shrink:0}
+.topbar-title{font-size:1.1rem;font-weight:700}
+.topbar-sub{font-size:.8rem;color:var(--mut)}
+.content{padding:24px 28px;flex:1}
+.tab{display:none}.tab.active{display:block}
+h2{font-size:1.05rem;font-weight:700;margin-bottom:4px}
+.sub{color:var(--mut);font-size:.83rem;margin-bottom:18px}
+/* CARDS */
+.card{background:var(--sur);border:1px solid var(--bor);border-radius:var(--r);padding:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+/* STAT CARDS */
+.stat{background:var(--sur);border:1px solid var(--bor);border-radius:var(--r);padding:16px}
+.stat-val{font-size:1.9rem;font-weight:800;margin:6px 0 2px}
+.stat-lbl{font-size:.72rem;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.stat-sub{font-size:.75rem;color:var(--mut);margin-top:2px}
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:var(--r2);border:none;cursor:pointer;font-size:.85rem;font-weight:500;transition:.15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-p{background:var(--acc);color:#fff}.btn-p:hover{background:#5558e3}
+.btn-s{background:var(--sur2);color:var(--txt);border:1px solid var(--bor)}.btn-s:hover{background:var(--sur3)}
+.btn-g{background:var(--grn);color:#fff}.btn-g:hover{filter:brightness(1.1)}
+.btn-r{background:var(--red);color:#fff}.btn-r:hover{filter:brightness(1.1)}
+.btn-y{background:var(--yel);color:#000}.btn-y:hover{filter:brightness(1.1)}
+.btn-sm{padding:5px 10px;font-size:.76rem}
+.btn-xs{padding:3px 7px;font-size:.72rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* INPUTS */
+textarea,input,select{background:var(--sur2);border:1px solid var(--bor);border-radius:var(--r2);color:var(--txt);padding:8px 12px;font-size:.87rem;font-family:inherit;outline:none;transition:border .15s;width:100%}
+textarea:focus,input:focus,select:focus{border-color:var(--acc)}
+textarea{resize:vertical}
+label{font-size:.8rem;color:var(--mut);display:block;margin-bottom:5px}
+.fg{margin-bottom:14px}
+.row{display:flex;align-items:center;gap:10px}
+.jb{justify-content:space-between}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}
+/* PROGRESS */
+.pb{height:7px;background:var(--sur2);border-radius:4px;overflow:hidden}
+.pb-fill{height:100%;border-radius:4px;transition:width .6s ease}
+/* BADGE */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:.72rem;font-weight:600}
+.b-g{background:rgba(16,185,129,.15);color:var(--grn)}
+.b-y{background:rgba(245,158,11,.15);color:var(--yel)}
+.b-r{background:rgba(239,68,68,.15);color:var(--red)}
+.b-b{background:rgba(99,102,241,.15);color:var(--acc)}
+.b-p{background:rgba(139,92,246,.15);color:var(--pur)}
+.b-gray{background:var(--sur2);color:var(--mut)}
+/* TABLE */
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:8px 12px;font-size:.72rem;color:var(--mut);text-transform:uppercase;border-bottom:1px solid var(--bor);white-space:nowrap}
+td{padding:11px 12px;font-size:.84rem;border-bottom:1px solid var(--bor);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(99,102,241,.03)}
+/* PILLS */
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{padding:2px 8px;border-radius:20px;font-size:.73rem;font-weight:500}
+.pill-m{background:rgba(16,185,129,.12);color:var(--grn);border:1px solid rgba(16,185,129,.3)}
+.pill-x{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.25)}
+/* SCORE RING */
+.ring-wrap{position:relative;width:120px;height:120px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-num{font-size:1.8rem;font-weight:800}
+.ring-lbl{font-size:.68rem;color:var(--mut)}
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(2px)}
+.modal-ov.open{display:flex}
+.modal{background:var(--sur);border:1px solid var(--bor);border-radius:var(--r);padding:24px;width:580px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-lg{width:720px}
+.modal-title{font-size:1.05rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;border-top:1px solid var(--bor);padding-top:16px}
+/* JOB CARD */
+.job-card{background:var(--sur);border:1px solid var(--bor);border-radius:var(--r);padding:16px;margin-bottom:10px;transition:.15s}
+.job-card:hover{border-color:rgba(99,102,241,.4);background:var(--sur2)}
+.job-company{font-size:.85rem;color:var(--mut);margin-bottom:2px}
+.job-title{font-size:.97rem;font-weight:600;margin-bottom:8px}
+.job-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.job-score{font-size:1.2rem;font-weight:800}
+/* ATS Score colors */
+.score-high{color:var(--grn)}
+.score-med{color:var(--yel)}
+.score-low{color:var(--red)}
+/* Bot status */
+.bot-log{background:var(--bg);border:1px solid var(--bor);border-radius:var(--r2);padding:12px;font-family:monospace;font-size:.78rem;color:var(--grn);max-height:200px;overflow-y:auto}
+/* Empty state */
+.empty{text-align:center;padding:50px 20px;color:var(--mut)}
+.empty-icon{font-size:3rem;margin-bottom:12px;opacity:.5}
+.empty p{font-size:.9rem}
+/* Cover letter preview */
+.cl-preview{background:var(--bg);border:1px solid var(--bor);border-radius:var(--r2);padding:14px;font-size:.83rem;line-height:1.7;white-space:pre-wrap;max-height:300px;overflow-y:auto}
+/* Divider */
+.divider{height:1px;background:var(--bor);margin:18px 0}
+/* Tip box */
+.tip{background:rgba(99,102,241,.07);border:1px solid rgba(99,102,241,.2);border-radius:var(--r);padding:12px 14px;font-size:.83rem;line-height:1.5}
+.tip strong{color:var(--acc)}
+/* Pulse animation */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.pulse{animation:pulse 2s infinite}
+/* Scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bor);border-radius:3px}
+select option{background:var(--sur2)}
+.full{width:100%}
+.bold{font-weight:600}
+.text-mut{color:var(--mut)}
+.text-sm{font-size:.82rem}
+.flex{display:flex}
+.gap8{gap:8px}
+.wrap{flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🚀</div>
+    <div><span class="logo-text">JobAutopilot</span><span class="logo-sub">AI-Powered Job Bot</span></div>
+  </div>
+  <div class="nav-section">Main</div>
+  <button class="nav active" id="nav-dashboard" onclick="nav('dashboard')"><span class="nav-icon">🏠</span> Dashboard</button>
+  <button class="nav" id="nav-queue" onclick="nav('queue')"><span class="nav-icon">📋</span> Job Queue <span class="nav-badge" id="badge-queue">0</span></button>
+  <button class="nav" id="nav-apps" onclick="nav('apps')"><span class="nav-icon">📈</span> Applications</button>
+  <div class="nav-section">Setup</div>
+  <button class="nav" id="nav-resume" onclick="nav('resume')"><span class="nav-icon">📄</span> My Resume</button>
+  <button class="nav" id="nav-profile" onclick="nav('profile')"><span class="nav-icon">👤</span> Profile</button>
+  <button class="nav" id="nav-analyzer" onclick="nav('analyzer')"><span class="nav-icon">📊</span> ATS Analyzer</button>
+  <div class="sidebar-footer">
+    <div class="gmail-status">
+      <div class="status-dot" id="gmail-dot"></div>
+      <span id="gmail-label">Gmail: Not connected</span>
+    </div>
+    <button class="btn btn-s btn-sm" style="width:100%;margin-top:8px" onclick="connectGmail()">Connect Gmail</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div><div class="topbar-title" id="page-title">Dashboard</div><div class="topbar-sub" id="page-sub">Your job application command center</div></div>
+    <div class="row gap8">
+      <button class="btn btn-s btn-sm" onclick="scanGmail()" id="scan-btn">📬 Scan Inbox</button>
+      <button class="btn btn-p" onclick="openAddJob()">+ Add Job URL</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD TAB -->
+    <div id="tab-dashboard" class="tab active">
+      <div class="g4 mb16" id="dash-stats"></div>
+      <div class="g2 mb16">
+        <div class="card">
+          <div class="row jb mb12"><h2>📋 Job Queue</h2><button class="btn btn-s btn-sm" onclick="nav('queue')">View All</button></div>
+          <div id="dash-queue"></div>
+        </div>
+        <div class="card">
+          <div class="row jb mb12"><h2>📈 Recent Applications</h2><button class="btn btn-s btn-sm" onclick="nav('apps')">View All</button></div>
+          <div id="dash-apps"></div>
+        </div>
+      </div>
+      <div class="tip"><strong>How it works:</strong> Paste a job URL → Bot scrapes the JD → AI customizes your resume to 90+ ATS → Fills the application form → You review → Click Submit. 🚀</div>
+    </div>
+
+    <!-- JOB QUEUE TAB -->
+    <div id="tab-queue" class="tab">
+      <div class="row jb mb16">
+        <div><h2>Job Queue</h2><div class="sub">Paste any job URL and the bot handles the rest</div></div>
+        <button class="btn btn-p" onclick="openAddJob()">+ Add Job URL</button>
+      </div>
+      <div id="queue-list"></div>
+    </div>
+
+    <!-- APPLICATIONS TAB -->
+    <div id="tab-apps" class="tab">
+      <div class="row jb mb16">
+        <div><h2>Applications</h2><div class="sub">Track every application and its status</div></div>
+        <select id="app-filter" onchange="loadApps()" style="width:auto">
+          <option value="">All Statuses</option>
+          <option value="applied">Applied</option>
+          <option value="reviewing">Reviewing</option>
+          <option value="interview">Interview</option>
+          <option value="offer">Offer</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+      <div class="g5 mb16" id="app-pipeline"></div>
+      <div class="card"><div id="apps-table"></div></div>
+    </div>
+
+    <!-- RESUME TAB -->
+    <div id="tab-resume" class="tab">
+      <div class="row jb mb16">
+        <div><h2>My Resume</h2><div class="sub">Base resume — auto-customized for each job to hit 90+ ATS</div></div>
+        <div class="row gap8">
+          <label class="btn btn-s btn-sm" style="cursor:pointer">📎 Upload PDF/DOCX<input type="file" accept=".pdf,.docx,.txt" style="display:none" onchange="uploadResume(this)"></label>
+          <button class="btn btn-p" onclick="saveResume()">💾 Save Resume</button>
+        </div>
+      </div>
+      <div class="g2" style="align-items:start">
+        <div>
+          <div class="card mb12">
+            <div class="row jb mb8"><label style="margin:0;font-size:.87rem;color:var(--txt)">Resume Text</label><span id="word-count" class="text-sm text-mut"></span></div>
+            <textarea id="resume-text" rows="22" placeholder="Paste your resume here, or upload a PDF/DOCX above.&#10;&#10;The bot will automatically customize this for each job.&#10;&#10;Tip: Include a Skills section, quantified achievements, and strong action verbs for best ATS results."></textarea>
+          </div>
+          <div id="resume-save-status" class="text-sm text-mut"></div>
+        </div>
+        <div>
+          <div class="card mb12">
+            <h2 class="mb12">ATS Formatting Checklist</h2>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <label style="display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--txt);cursor:pointer"><input type="checkbox" id="chk1"> Standard section headers (Summary, Experience, Skills, Education)</label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--txt);cursor:pointer"><input type="checkbox" id="chk2"> Bullet points starting with action verbs (Led, Built, Increased)</label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--txt);cursor:pointer"><input type="checkbox" id="chk3"> Quantified achievements (numbers, %, $ amounts)</label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--txt);cursor:pointer"><input type="checkbox" id="chk4"> Explicit Skills section with technologies listed</label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--txt);cursor:pointer"><input type="checkbox" id="chk5"> No tables or multi-column layout</label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--txt);cursor:pointer"><input type="checkbox" id="chk6"> Contact info at top (email, phone, LinkedIn)</label>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="mb12">Quick Score Check</h2>
+            <p class="text-sm text-mut mb12">Paste a job description to see your current match:</p>
+            <textarea id="quick-jd" rows="6" placeholder="Paste job description here..."></textarea>
+            <button class="btn btn-p full mt8" onclick="quickScore()">⚡ Score Now</button>
+            <div id="quick-score-result" class="mt12"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div id="tab-profile" class="tab">
+      <div class="row jb mb16">
+        <div><h2>My Profile</h2><div class="sub">Used to fill application forms automatically</div></div>
+        <button class="btn btn-p" onclick="saveProfile()">💾 Save Profile</button>
+      </div>
+      <div class="g2">
+        <div>
+          <div class="card mb14">
+            <h2 class="mb12">Personal Info</h2>
+            <div class="fg"><label>Full Name</label><input id="p-name" placeholder="Tirth Shah"></div>
+            <div class="fg"><label>Email</label><input id="p-email" placeholder="tirthshah422@gmail.com"></div>
+            <div class="fg"><label>Phone</label><input id="p-phone" placeholder="+1 (555) 000-0000"></div>
+            <div class="fg"><label>Location (City, State)</label><input id="p-location" placeholder="New York, NY"></div>
+          </div>
+          <div class="card mb14">
+            <h2 class="mb12">Professional Links</h2>
+            <div class="fg"><label>LinkedIn URL</label><input id="p-linkedin" placeholder="https://linkedin.com/in/..."></div>
+            <div class="fg"><label>GitHub URL</label><input id="p-github" placeholder="https://github.com/tirthshah1-DA"></div>
+            <div class="fg"><label>Portfolio / Website</label><input id="p-portfolio" placeholder="https://..."></div>
+          </div>
+          <div class="card">
+            <h2 class="mb12">Work Authorization</h2>
+            <div class="fg"><label>Authorization Status</label>
+              <select id="p-auth">
+                <option>US Citizen</option><option>Green Card / Permanent Resident</option>
+                <option>H1-B Visa</option><option>OPT/CPT (F-1)</option>
+                <option>Other Work Visa</option><option>Need Sponsorship</option>
+              </select>
+            </div>
+            <div class="fg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="p-sponsor"> Requires visa sponsorship</label></div>
+            <div class="fg"><label>Desired Salary / Range</label><input id="p-salary" placeholder="e.g. $90,000 - $120,000"></div>
+            <div class="fg"><label>Notice Period</label><input id="p-notice" placeholder="e.g. 2 weeks, Immediately"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card mb14">
+            <div class="row jb mb12"><h2>Education</h2><button class="btn btn-s btn-sm" onclick="addEducation()">+ Add</button></div>
+            <div id="edu-list"></div>
+          </div>
+          <div class="card mb14">
+            <div class="row jb mb12"><h2>Work Experience</h2><button class="btn btn-s btn-sm" onclick="addExperience()">+ Add</button></div>
+            <div id="exp-list"></div>
+          </div>
+          <div class="card mb14">
+            <h2 class="mb12">Skills</h2>
+            <div class="fg"><label>Skills (comma separated)</label><textarea id="p-skills" rows="3" placeholder="Python, SQL, Machine Learning, Tableau, Excel, Data Analysis..."></textarea></div>
+          </div>
+          <div class="card">
+            <div class="row jb mb12"><h2>Custom Q&A</h2><button class="btn btn-s btn-sm" onclick="addQA()">+ Add</button></div>
+            <p class="text-sm text-mut mb12">Common application questions and your answers</p>
+            <div id="qa-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATS ANALYZER TAB -->
+    <div id="tab-analyzer" class="tab">
+      <h2>ATS Analyzer</h2>
+      <div class="sub">Score any resume against any job description</div>
+      <div class="g2 mb12">
+        <div class="fg"><label>Job Description</label><textarea id="a-jd" rows="14" placeholder="Paste job description here..."></textarea></div>
+        <div class="fg">
+          <div class="row jb mb8"><label>Resume</label><button class="btn btn-s btn-sm" onclick="loadBaseResume()">Load My Resume</button></div>
+          <textarea id="a-resume" rows="14" placeholder="Paste resume here..."></textarea>
+        </div>
+      </div>
+      <div class="row mb16">
+        <button class="btn btn-p" onclick="runAnalyzer()">⚡ Analyze</button>
+        <button class="btn btn-s" onclick="clearAnalyzer()">Clear</button>
+      </div>
+      <div id="analyzer-result" style="display:none">
+        <div class="card mb12">
+          <h2 class="mb12">Results</h2>
+          <div class="row gap8" style="align-items:flex-start;flex-wrap:wrap">
+            <div class="ring-wrap">
+              <svg width="120" height="120" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="var(--sur2)" stroke-width="11"/>
+                <circle cx="60" cy="60" r="50" fill="none" stroke-width="11" stroke-linecap="round" id="ring-circ" stroke-dasharray="314.2" stroke-dashoffset="314.2"/>
+              </svg>
+              <div class="ring-inner"><div class="ring-num" id="ring-num">0</div><div class="ring-lbl">ATS Score</div></div>
+            </div>
+            <div style="flex:1;min-width:200px">
+              <div class="mb8"><div class="row jb mb4" style="font-size:.82rem"><span>Keyword Match</span><span id="bd-kw">0%</span></div><div class="pb"><div class="pb-fill" id="fill-kw" style="background:var(--acc);width:0%"></div></div></div>
+              <div class="mb8"><div class="row jb mb4" style="font-size:.82rem"><span>Tech Skills</span><span id="bd-sk">0%</span></div><div class="pb"><div class="pb-fill" id="fill-sk" style="background:var(--pur);width:0%"></div></div></div>
+              <div class="mb8"><div class="row jb mb4" style="font-size:.82rem"><span>Structure</span><span id="bd-st">0%</span></div><div class="pb"><div class="pb-fill" id="fill-st" style="background:var(--grn);width:0%"></div></div></div>
+              <div class="mb8"><div class="row jb mb4" style="font-size:.82rem"><span>Impact & Verbs</span><span id="bd-im">0%</span></div><div class="pb"><div class="pb-fill" id="fill-im" style="background:var(--yel);width:0%"></div></div></div>
+            </div>
+            <div style="flex:1;min-width:160px" id="analyzer-sugs"></div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="card"><h2 class="mb8">✅ Matched Keywords</h2><div class="pills" id="a-matched"></div></div>
+          <div class="card"><h2 class="mb8">❌ Missing Keywords</h2><div class="pills" id="a-missing"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- MODAL: Add Job -->
+<div class="modal-ov" id="modal-job">
+  <div class="modal">
+    <div class="modal-title">🔗 Add Job URL</div>
+    <div class="fg"><label>Job URL *</label><input id="jurl" placeholder="https://greenhouse.io/... or any career page URL"></div>
+    <div class="fg"><label>Notes (optional)</label><input id="jnotes" placeholder="Referred by John, salary $120k..."></div>
+    <div class="tip mt8"><strong>Supported:</strong> Greenhouse, Lever, Ashby, Indeed, ZipRecruiter, Workday, and any company career page. The bot will auto-detect the platform.</div>
+    <div class="modal-foot">
+      <button class="btn btn-s" onclick="closeModal('modal-job')">Cancel</button>
+      <button class="btn btn-p" onclick="addJob()">🚀 Add & Start Processing</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Job Detail / Apply -->
+<div class="modal-ov" id="modal-job-detail">
+  <div class="modal modal-lg">
+    <div class="modal-title" id="detail-title">Job Details</div>
+    <div id="detail-body"></div>
+    <div class="modal-foot" id="detail-foot"></div>
+  </div>
+</div>
+
+<!-- MODAL: Education -->
+<div class="modal-ov" id="modal-edu">
+  <div class="modal">
+    <div class="modal-title">Add Education</div>
+    <div class="g2"><div class="fg"><label>School</label><input id="edu-school" placeholder="MIT"></div><div class="fg"><label>Degree</label><input id="edu-degree" placeholder="B.S. Computer Science"></div></div>
+    <div class="g2"><div class="fg"><label>Field of Study</label><input id="edu-field" placeholder="Computer Science"></div><div class="fg"><label>GPA (optional)</label><input id="edu-gpa" placeholder="3.8"></div></div>
+    <div class="g2"><div class="fg"><label>Start Year</label><input id="edu-start" placeholder="2020"></div><div class="fg"><label>End Year</label><input id="edu-end" placeholder="2024 or Present"></div></div>
+    <div class="modal-foot"><button class="btn btn-s" onclick="closeModal('modal-edu')">Cancel</button><button class="btn btn-p" onclick="saveEducation()">Add</button></div>
+  </div>
+</div>
+
+<!-- MODAL: Experience -->
+<div class="modal-ov" id="modal-exp">
+  <div class="modal">
+    <div class="modal-title">Add Work Experience</div>
+    <div class="g2"><div class="fg"><label>Job Title</label><input id="exp-title" placeholder="Data Analyst"></div><div class="fg"><label>Company</label><input id="exp-company" placeholder="Google"></div></div>
+    <div class="g2"><div class="fg"><label>Start Date</label><input id="exp-start" placeholder="June 2022"></div><div class="fg"><label>End Date</label><input id="exp-end" placeholder="Present"></div></div>
+    <div class="fg"><label>Years of Experience</label><input id="exp-years" type="number" placeholder="2" min="0" step="0.5"></div>
+    <div class="fg"><label>Key Achievements (one per line)</label><textarea id="exp-desc" rows="4" placeholder="• Led team of 5 engineers to deliver product 2 months ahead of schedule&#10;• Increased data pipeline efficiency by 40%"></textarea></div>
+    <div class="modal-foot"><button class="btn btn-s" onclick="closeModal('modal-exp')">Cancel</button><button class="btn btn-p" onclick="saveExperience()">Add</button></div>
+  </div>
+</div>
+
+<!-- MODAL: Q&A -->
+<div class="modal-ov" id="modal-qa">
+  <div class="modal">
+    <div class="modal-title">Add Custom Q&A</div>
+    <div class="fg"><label>Question (as it appears on forms)</label><input id="qa-q" placeholder="Why do you want to work here?"></div>
+    <div class="fg"><label>Your Answer</label><textarea id="qa-a" rows="5" placeholder="I am excited about this opportunity because..."></textarea></div>
+    <div class="modal-foot"><button class="btn btn-s" onclick="closeModal('modal-qa')">Cancel</button><button class="btn btn-p" onclick="saveQA()">Add</button></div>
+  </div>
+</div>
+
+<script>
+const API = "http://localhost:8000/api";
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let profile = {};
+let education = [];
+let experience = [];
+let qaList = [];
+let currentJobs = [];
+let botPollers = {}; // job_id -> interval
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+const PAGE_TITLES = {
+  dashboard: ["Dashboard", "Your job application command center"],
+  queue: ["Job Queue", "AI processes each job and fills the application for you"],
+  apps: ["Applications", "Track every application and its status"],
+  resume: ["My Resume", "Base resume — auto-tailored for 90+ ATS on every job"],
+  profile: ["My Profile", "Used to auto-fill application forms"],
+  analyzer: ["ATS Analyzer", "Test any resume against any job description"],
+};
+
+function nav(tab) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".nav").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + tab).classList.add("active");
+  document.getElementById("nav-" + tab).classList.add("active");
+  const [title, sub] = PAGE_TITLES[tab] || [tab, ""];
+  document.getElementById("page-title").textContent = title;
+  document.getElementById("page-sub").textContent = sub;
+  if (tab === "dashboard") loadDashboard();
+  else if (tab === "queue") loadQueue();
+  else if (tab === "apps") loadApps();
+  else if (tab === "resume") loadResume();
+  else if (tab === "profile") loadProfile();
+}
+
+// ─── API HELPERS ─────────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = { method, headers: { "Content-Type": "application/json" } };
+  if (body) opts.body = JSON.stringify(body);
+  try {
+    const r = await fetch(API + path, opts);
+    if (!r.ok) throw new Error(await r.text());
+    return await r.json();
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+}
+
+const get = path => api("GET", path);
+const post = (path, b) => api("POST", path, b);
+const put = (path, b) => api("PUT", path, b);
+const del = path => api("DELETE", path);
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  const d = await get("/dashboard");
+  if (!d) return;
+  const stats = [
+    { val: d.today_applied, lbl: "Applied Today", col: d.today_applied > 0 ? "var(--grn)" : "var(--txt)", sub: "today" },
+    { val: d.total_applied, lbl: "Total Applied", col: "var(--txt)", sub: "all time" },
+    { val: d.jobs_ready, lbl: "Ready to Apply", col: d.jobs_ready > 0 ? "var(--acc)" : "var(--txt)", sub: "in queue" },
+    { val: d.avg_ats_score || "—", lbl: "Avg ATS Score", col: d.avg_ats_score >= 90 ? "var(--grn)" : d.avg_ats_score >= 70 ? "var(--yel)" : "var(--txt)", sub: "resume match" },
+    { val: d.interviews, lbl: "Interviews", col: d.interviews > 0 ? "var(--pur)" : "var(--txt)", sub: "" },
+    { val: d.offers, lbl: "Offers", col: d.offers > 0 ? "var(--grn)" : "var(--txt)", sub: "" },
+  ];
+  // Use g3 for 6 stats
+  const el = document.getElementById("dash-stats");
+  el.className = "mb16";
+  el.style.display = "grid";
+  el.style.gridTemplateColumns = "repeat(6,1fr)";
+  el.style.gap = "12px";
+  el.innerHTML = stats.map(s => `<div class="stat" style="border-top:2px solid ${s.col}">
+    <div class="stat-lbl">${s.lbl}</div>
+    <div class="stat-val" style="color:${s.col};font-size:1.6rem">${s.val}</div>
+    ${s.sub ? `<div class="stat-sub">${s.sub}</div>` : ""}
+  </div>`).join("");
+
+  // Queue preview
+  const qEl = document.getElementById("dash-queue");
+  const jobs = await get("/jobs");
+  currentJobs = jobs || [];
+  updateQueueBadge();
+  const readyJobs = (jobs || []).filter(j => ["ready","queued","scraping"].includes(j.status)).slice(0,4);
+  if (!readyJobs.length) {
+    qEl.innerHTML = '<div class="empty" style="padding:20px"><div class="empty-icon" style="font-size:2rem">📭</div><p>No jobs queued yet</p></div>';
+  } else {
+    qEl.innerHTML = readyJobs.map(j => miniJobCard(j)).join("");
+  }
+
+  // Apps preview
+  const aEl = document.getElementById("dash-apps");
+  const recent = (d.recent_applications || []).slice(0,5);
+  if (!recent.length) {
+    aEl.innerHTML = '<div class="empty" style="padding:20px"><div class="empty-icon" style="font-size:2rem">📬</div><p>No applications yet</p></div>';
+  } else {
+    aEl.innerHTML = `<table><thead><tr><th>Company</th><th>Status</th><th>ATS</th></tr></thead><tbody>
+    ${recent.map(a => `<tr><td><strong>${esc(a.company)}</strong><br><small>${esc(a.title)}</small></td>
+    <td>${statusBadge(a.status)}</td>
+    <td>${scoreChip(a.ats_score)}</td></tr>`).join("")}</tbody></table>`;
+  }
+}
+
+// ─── JOB QUEUE ───────────────────────────────────────────────────────────────
+async function loadQueue() {
+  const jobs = await get("/jobs");
+  currentJobs = jobs || [];
+  updateQueueBadge();
+  renderQueue(currentJobs);
+}
+
+function renderQueue(jobs) {
+  const el = document.getElementById("queue-list");
+  if (!jobs.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🔗</div><p>No jobs in queue.<br>Click "+ Add Job URL" to get started.<br><br><small>Paste any job posting URL — Greenhouse, Lever, Indeed, or any company career page.</small></p></div>`;
+    return;
+  }
+  el.innerHTML = jobs.map(j => jobCard(j)).join("");
+}
+
+function jobCard(j) {
+  const statusMap = {
+    queued: '<span class="badge b-gray pulse">⏳ Queued</span>',
+    scraping: '<span class="badge b-y pulse">🔍 Scraping JD...</span>',
+    ready: '<span class="badge b-g">✅ Ready to Apply</span>',
+    applying: '<span class="badge b-b pulse">🤖 Bot Running...</span>',
+    ready_for_review: '<span class="badge b-p">👁️ Review & Submit</span>',
+    applied: '<span class="badge b-g">✅ Applied</span>',
+    failed: '<span class="badge b-r">⚠️ Error</span>',
+    error: '<span class="badge b-r">⚠️ Error</span>',
+  };
+  const scoreCol = j.ats_score >= 90 ? "var(--grn)" : j.ats_score >= 70 ? "var(--yel)" : "var(--red)";
+  return `<div class="job-card" id="jcard-${j.id}">
+    <div class="row jb">
+      <div style="flex:1;min-width:0">
+        <div class="job-company">${esc(j.company || "Loading...")} ${j.location ? "· " + esc(j.location) : ""}</div>
+        <div class="job-title">${esc(j.title || j.url.substring(0,60)+"...")}</div>
+        <div class="job-meta">
+          ${statusMap[j.status] || `<span class="badge b-gray">${j.status}</span>`}
+          ${j.ats_score ? `<span style="color:${scoreCol};font-weight:700;font-size:.9rem">ATS: ${j.ats_score}</span>` : ""}
+          ${j.match_percent ? `<span class="text-sm text-mut">Match: ${j.match_percent}%</span>` : ""}
+          ${j.platform && j.platform !== "unknown" ? `<span class="badge b-gray">${j.platform}</span>` : ""}
+          ${j.has_cover_letter ? '<span class="badge b-b">📝 Cover letter</span>' : ""}
+        </div>
+      </div>
+      <div class="row gap8" style="flex-shrink:0;margin-left:12px">
+        ${j.status === "ready" ? `<button class="btn btn-p btn-sm" onclick="showJobDetail(${j.id})">🚀 Apply Now</button>` : ""}
+        ${j.status === "ready_for_review" ? `<button class="btn btn-y btn-sm" onclick="confirmApplied(${j.id})">✅ Mark Submitted</button>` : ""}
+        ${j.status === "applied" ? `<button class="btn btn-s btn-sm" onclick="confirmApplied(${j.id})">Already applied</button>` : ""}
+        ${j.url ? `<button class="btn btn-s btn-sm" onclick="window.open('${esc(j.url)}','_blank')">🔗</button>` : ""}
+        <button class="btn btn-s btn-sm" onclick="showJobDetail(${j.id})">Details</button>
+        <button class="btn btn-r btn-sm" onclick="deleteJob(${j.id})">✕</button>
+      </div>
+    </div>
+    ${j.status === "applying" ? `<div class="bot-log mt8" id="bot-log-${j.id}">🤖 Bot is running — check your screen...</div>` : ""}
+    ${j.missing_keywords && j.missing_keywords.length && j.status === "ready" ? `<div class="pills mt8">${j.missing_keywords.slice(0,8).map(k=>`<span class="pill pill-x">missing: ${esc(k)}</span>`).join("")}</div>` : ""}
+  </div>`;
+}
+
+function miniJobCard(j) {
+  const scoreCol = j.ats_score >= 90 ? "var(--grn)" : j.ats_score >= 70 ? "var(--yel)" : "var(--red)";
+  return `<div class="row jb" style="padding:8px 0;border-bottom:1px solid var(--bor)">
+    <div>
+      <div style="font-size:.85rem;font-weight:600">${esc(j.company||"Loading...")} — ${esc(j.title||"...")}</div>
+      <div class="text-sm text-mut">${j.status}</div>
+    </div>
+    ${j.ats_score ? `<span style="color:${scoreCol};font-weight:700">${j.ats_score}</span>` : ""}
+  </div>`;
+}
+
+function openAddJob() { openModal("modal-job"); document.getElementById("jurl").focus(); }
+
+async function addJob() {
+  const url = document.getElementById("jurl").value.trim();
+  const notes = document.getElementById("jnotes").value.trim();
+  if (!url) { alert("Please enter a job URL"); return; }
+  closeModal("modal-job");
+  document.getElementById("jurl").value = "";
+  document.getElementById("jnotes").value = "";
+  const result = await post("/jobs", { url, notes });
+  if (result) {
+    nav("queue");
+    // Start polling for this job
+    startPollingJob(result.id);
+  }
+}
+
+function startPollingJob(jobId) {
+  if (botPollers[jobId]) return;
+  botPollers[jobId] = setInterval(async () => {
+    const job = await get("/jobs/" + jobId);
+    if (!job) return;
+    // Update card
+    const card = document.getElementById("jcard-" + jobId);
+    if (card) {
+      const newCard = document.createElement("div");
+      newCard.innerHTML = jobCard(job);
+      card.parentNode.replaceChild(newCard.firstChild, card);
+    }
+    // Stop polling when done
+    if (["ready", "applied", "failed", "error", "ready_for_review"].includes(job.status)) {
+      clearInterval(botPollers[jobId]);
+      delete botPollers[jobId];
+      updateQueueBadge();
+    }
+    // Poll bot status
+    if (job.status === "applying") {
+      const bs = await get("/jobs/" + jobId + "/bot-status");
+      const logEl = document.getElementById("bot-log-" + jobId);
+      if (logEl && bs) logEl.textContent = "🤖 " + (bs.status || "Running...");
+    }
+  }, 2000);
+}
+
+async function deleteJob(id) {
+  if (!confirm("Remove this job from queue?")) return;
+  await del("/jobs/" + id);
+  loadQueue();
+}
+
+async function confirmApplied(jobId) {
+  const r = await post("/jobs/" + jobId + "/confirm-applied");
+  if (r && r.success) {
+    alert("✅ Application logged! Check the Applications tab.");
+    loadQueue();
+    updateQueueBadge();
+  }
+}
+
+function updateQueueBadge() {
+  const ready = currentJobs.filter(j => j.status === "ready").length;
+  const el = document.getElementById("badge-queue");
+  if (el) { el.textContent = ready || ""; el.style.display = ready ? "" : "none"; }
+}
+
+// ─── JOB DETAIL MODAL ────────────────────────────────────────────────────────
+async function showJobDetail(jobId) {
+  const j = await get("/jobs/" + jobId);
+  if (!j) return;
+  document.getElementById("detail-title").textContent = `${j.company || "Job"} — ${j.title || "Details"}`;
+
+  const scoreCol = j.ats_score >= 90 ? "var(--grn)" : j.ats_score >= 70 ? "var(--yel)" : "var(--red)";
+
+  let body = `
+    <div class="row gap8 mb12 wrap">
+      ${j.ats_score ? `<div class="card" style="text-align:center;padding:12px 20px"><div style="font-size:2rem;font-weight:800;color:${scoreCol}">${j.ats_score}</div><div class="text-sm text-mut">ATS Score</div></div>` : ""}
+      ${j.match_percent ? `<div class="card" style="text-align:center;padding:12px 20px"><div style="font-size:2rem;font-weight:800;color:var(--acc)">${j.match_percent}%</div><div class="text-sm text-mut">Keyword Match</div></div>` : ""}
+      <div class="card" style="flex:1"><div class="text-sm text-mut mb4">Platform</div><div class="bold">${j.platform || "generic"}</div></div>
+    </div>`;
+
+  if (j.missing_keywords && j.missing_keywords.length) {
+    body += `<div class="mb12"><div class="text-sm text-mut mb6">Missing Keywords (added to tailored resume):</div>
+    <div class="pills">${j.missing_keywords.slice(0,15).map(k=>`<span class="pill pill-x">${esc(k)}</span>`).join("")}</div></div>`;
+  }
+
+  if (j.tailored_resume) {
+    body += `<div class="mb12"><div class="row jb mb4"><span class="text-sm text-mut">Tailored Resume Preview</span><button class="btn btn-s btn-xs" onclick="copyText(\`${esc(j.tailored_resume)}\`)">📋 Copy</button></div>
+    <div class="cl-preview" style="max-height:180px">${esc(j.tailored_resume)}</div></div>`;
+  }
+
+  if (j.cover_letter) {
+    body += `<div class="mb12"><div class="row jb mb4"><span class="text-sm text-mut">Cover Letter</span><button class="btn btn-s btn-xs" onclick="copyText(\`${esc(j.cover_letter)}\`)">📋 Copy</button></div>
+    <div class="cl-preview">${esc(j.cover_letter)}</div></div>`;
+  }
+
+  if (j.job_description) {
+    body += `<div><div class="text-sm text-mut mb4">Job Description (excerpt)</div>
+    <div class="cl-preview" style="max-height:120px">${esc(j.job_description)}</div></div>`;
+  }
+
+  document.getElementById("detail-body").innerHTML = body;
+
+  let foot = `<button class="btn btn-s" onclick="closeModal('modal-job-detail')">Close</button>`;
+  if (j.status === "ready") {
+    foot += `<button class="btn btn-p" onclick="launchBot(${j.id})">🤖 Launch Bot & Apply</button>`;
+  }
+  if (j.status === "ready_for_review") {
+    foot += `<button class="btn btn-y" onclick="confirmApplied(${j.id});closeModal('modal-job-detail')">✅ I Submitted — Mark as Applied</button>`;
+  }
+  if (j.status === "failed" || j.status === "error") {
+    foot += `<button class="btn btn-y" onclick="launchBot(${j.id})">🔄 Retry</button>`;
+  }
+  document.getElementById("detail-foot").innerHTML = foot;
+  openModal("modal-job-detail");
+}
+
+async function launchBot(jobId) {
+  closeModal("modal-job-detail");
+  const r = await post("/jobs/" + jobId + "/apply");
+  if (r) {
+    alert("🤖 Bot launched! Watch your screen — a browser window will open and fill the form. Come back here when the form is filled and click 'Mark Submitted'.");
+    startPollingJob(jobId);
+    nav("queue");
+  }
+}
+
+// ─── APPLICATIONS ────────────────────────────────────────────────────────────
+const STATUS_CFG = {
+  applied: { label: "Applied", badge: "b-b", color: "var(--acc)" },
+  reviewing: { label: "Reviewing", badge: "b-y", color: "var(--yel)" },
+  phone_screen: { label: "Phone Screen", badge: "b-p", color: "var(--pur)" },
+  interview: { label: "Interview", badge: "b-p", color: "var(--pur)" },
+  offer: { label: "Offer 🎉", badge: "b-g", color: "var(--grn)" },
+  rejected: { label: "Rejected", badge: "b-r", color: "var(--red)" },
+};
+
+async function loadApps() {
+  const filter = document.getElementById("app-filter").value;
+  const apps = await get("/applications" + (filter ? "?status=" + filter : ""));
+  if (!apps) return;
+
+  // Pipeline
+  const pipeline = document.getElementById("app-pipeline");
+  const all = await get("/applications");
+  const counts = {};
+  (all || []).forEach(a => { counts[a.status] = (counts[a.status] || 0) + 1; });
+  pipeline.innerHTML = Object.entries(STATUS_CFG).map(([s, c]) =>
+    `<div class="stat" style="border-top:2px solid ${c.color};padding:12px">
+      <div class="stat-lbl">${c.label}</div>
+      <div class="stat-val" style="color:${c.color};font-size:1.5rem">${counts[s] || 0}</div>
+    </div>`
+  ).join("");
+
+  // Table
+  const el = document.getElementById("apps-table");
+  if (!apps.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📬</div><p>No applications yet.<br>Apply to jobs from the Job Queue tab.</p></div>';
+    return;
+  }
+  el.innerHTML = `<table><thead><tr><th>Company</th><th>Role</th><th>Status</th><th>ATS</th><th>Applied</th><th>Actions</th></tr></thead><tbody>
+  ${apps.map(a => `<tr>
+    <td><strong>${esc(a.company)}</strong>${a.url ? ` <a href="${esc(a.url)}" target="_blank" style="color:var(--mut);font-size:.7rem">🔗</a>` : ""}</td>
+    <td>${esc(a.title)}</td>
+    <td><select onchange="updateApp(${a.id},'status',this.value)" style="width:auto;padding:3px 6px;font-size:.76rem">
+      ${Object.entries(STATUS_CFG).map(([v,c])=>`<option value="${v}"${a.status===v?" selected":""}>${c.label}</option>`).join("")}
+    </select></td>
+    <td>${scoreChip(a.ats_score)}</td>
+    <td class="text-mut text-sm">${fmtDate(a.applied_at)}</td>
+    <td><button class="btn btn-r btn-xs" onclick="deleteApp(${a.id})">✕</button></td>
+  </tr>`).join("")}
+  </tbody></table>`;
+}
+
+async function updateApp(id, field, value) {
+  await put("/applications/" + id, { [field]: value });
+}
+
+async function deleteApp(id) {
+  if (!confirm("Delete this application?")) return;
+  await del("/applications/" + id);
+  loadApps();
+}
+
+// ─── RESUME ──────────────────────────────────────────────────────────────────
+async function loadResume() {
+  const r = await get("/resume");
+  if (r && r.content) {
+    document.getElementById("resume-text").value = r.content;
+    updateWordCount();
+  }
+}
+
+async function saveResume() {
+  const content = document.getElementById("resume-text").value;
+  if (!content) { alert("Please enter your resume text first"); return; }
+  const r = await post("/resume", { content });
+  if (r) {
+    document.getElementById("resume-save-status").textContent = "✅ Saved at " + new Date().toLocaleTimeString();
+    updateWordCount();
+  }
+}
+
+async function uploadResume(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const form = new FormData();
+  form.append("file", file);
+  try {
+    const r = await fetch(API + "/resume/upload", { method: "POST", body: form });
+    const data = await r.json();
+    if (data.text) {
+      document.getElementById("resume-text").value = data.text;
+      updateWordCount();
+      alert("Resume parsed! Review the text, then click Save Resume.");
+    }
+  } catch (e) { alert("Upload failed: " + e); }
+  input.value = "";
+}
+
+function updateWordCount() {
+  const txt = document.getElementById("resume-text").value;
+  const w = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+  document.getElementById("word-count").textContent = w + " words";
+}
+
+async function quickScore() {
+  const resume = document.getElementById("resume-text").value;
+  const jd = document.getElementById("quick-jd").value;
+  if (!resume || !jd) { alert("Enter both resume and job description"); return; }
+  const r = await post("/analyze", { resume, job_description: jd });
+  if (!r) return;
+  const col = r.total >= 90 ? "var(--grn)" : r.total >= 70 ? "var(--yel)" : "var(--red)";
+  document.getElementById("quick-score-result").innerHTML = `
+    <div class="row gap8 mb8">
+      <div style="font-size:1.8rem;font-weight:800;color:${col}">${r.total}</div>
+      <div><div class="bold">ATS Score</div><div class="text-sm text-mut">${r.match_percent}% keyword match</div></div>
+    </div>
+    ${r.suggestions.slice(0,3).map(s=>`<div class="sug" style="display:flex;gap:8px;background:var(--sur2);padding:8px;border-radius:6px;margin-bottom:6px;font-size:.8rem">${s.icon} ${s.text}</div>`).join("")}`;
+}
+
+// ─── PROFILE ─────────────────────────────────────────────────────────────────
+async function loadProfile() {
+  const p = await get("/profile");
+  if (!p) return;
+  profile = p;
+
+  document.getElementById("p-name").value = p.full_name || "";
+  document.getElementById("p-email").value = p.email || "";
+  document.getElementById("p-phone").value = p.phone || "";
+  document.getElementById("p-location").value = p.location || "";
+  document.getElementById("p-linkedin").value = p.linkedin_url || "";
+  document.getElementById("p-github").value = p.github_url || "";
+  document.getElementById("p-portfolio").value = p.portfolio_url || "";
+  document.getElementById("p-auth").value = p.work_authorization || "US Citizen";
+  document.getElementById("p-sponsor").checked = p.requires_sponsorship || false;
+  document.getElementById("p-salary").value = p.desired_salary || "";
+  document.getElementById("p-notice").value = p.notice_period || "";
+  document.getElementById("p-skills").value = p.skills || "";
+
+  try { education = JSON.parse(p.education_json || "[]"); } catch { education = []; }
+  try { experience = JSON.parse(p.experience_json || "[]"); } catch { experience = []; }
+  try { qaList = JSON.parse(p.qa_json || "[]"); } catch { qaList = []; }
+
+  renderEduList(); renderExpList(); renderQAList();
+}
+
+async function saveProfile() {
+  const data = {
+    full_name: document.getElementById("p-name").value,
+    email: document.getElementById("p-email").value,
+    phone: document.getElementById("p-phone").value,
+    location: document.getElementById("p-location").value,
+    linkedin_url: document.getElementById("p-linkedin").value,
+    github_url: document.getElementById("p-github").value,
+    portfolio_url: document.getElementById("p-portfolio").value,
+    work_authorization: document.getElementById("p-auth").value,
+    requires_sponsorship: document.getElementById("p-sponsor").checked,
+    desired_salary: document.getElementById("p-salary").value,
+    notice_period: document.getElementById("p-notice").value,
+    skills: document.getElementById("p-skills").value,
+    education_json: JSON.stringify(education),
+    experience_json: JSON.stringify(experience),
+    qa_json: JSON.stringify(qaList),
+  };
+  const r = await put("/profile", data);
+  if (r) alert("✅ Profile saved!");
+}
+
+// Education
+function addEducation() { openModal("modal-edu"); }
+function renderEduList() {
+  document.getElementById("edu-list").innerHTML = education.map((e, i) => `
+    <div class="row jb" style="padding:8px;background:var(--sur2);border-radius:6px;margin-bottom:6px">
+      <div><div class="bold text-sm">${esc(e.degree)}</div><div class="text-sm text-mut">${esc(e.school)} · ${e.start}–${e.end}</div></div>
+      <button class="btn btn-r btn-xs" onclick="removeEdu(${i})">✕</button>
+    </div>`).join("") || '<p class="text-sm text-mut">No education added yet</p>';
+}
+function saveEducation() {
+  const e = { school: v("edu-school"), degree: v("edu-degree"), field: v("edu-field"), gpa: v("edu-gpa"), start: v("edu-start"), end: v("edu-end") };
+  if (!e.school || !e.degree) { alert("School and degree required"); return; }
+  education.push(e);
+  renderEduList();
+  closeModal("modal-edu");
+  ["edu-school","edu-degree","edu-field","edu-gpa","edu-start","edu-end"].forEach(id => document.getElementById(id).value = "");
+}
+function removeEdu(i) { education.splice(i, 1); renderEduList(); }
+
+// Experience
+function addExperience() { openModal("modal-exp"); }
+function renderExpList() {
+  document.getElementById("exp-list").innerHTML = experience.map((e, i) => `
+    <div class="row jb" style="padding:8px;background:var(--sur2);border-radius:6px;margin-bottom:6px">
+      <div><div class="bold text-sm">${esc(e.title)} @ ${esc(e.company)}</div><div class="text-sm text-mut">${e.start}–${e.end} · ${e.years} yrs</div></div>
+      <button class="btn btn-r btn-xs" onclick="removeExp(${i})">✕</button>
+    </div>`).join("") || '<p class="text-sm text-mut">No experience added yet</p>';
+}
+function saveExperience() {
+  const e = { title: v("exp-title"), company: v("exp-company"), start: v("exp-start"), end: v("exp-end"), years: v("exp-years"), desc: v("exp-desc") };
+  if (!e.title || !e.company) { alert("Title and company required"); return; }
+  experience.push(e);
+  renderExpList();
+  closeModal("modal-exp");
+  ["exp-title","exp-company","exp-start","exp-end","exp-years","exp-desc"].forEach(id => document.getElementById(id).value = "");
+}
+function removeExp(i) { experience.splice(i, 1); renderExpList(); }
+
+// Q&A
+function addQA() { openModal("modal-qa"); }
+function renderQAList() {
+  document.getElementById("qa-list").innerHTML = qaList.map((q, i) => `
+    <div style="padding:8px;background:var(--sur2);border-radius:6px;margin-bottom:6px">
+      <div class="row jb mb4"><span class="bold text-sm">${esc(q.q)}</span><button class="btn btn-r btn-xs" onclick="removeQA(${i})">✕</button></div>
+      <div class="text-sm text-mut">${esc(q.a)}</div>
+    </div>`).join("") || '<p class="text-sm text-mut">No custom Q&A yet</p>';
+}
+function saveQA() {
+  const q = { q: v("qa-q"), a: v("qa-a") };
+  if (!q.q || !q.a) { alert("Question and answer required"); return; }
+  qaList.push(q);
+  renderQAList();
+  closeModal("modal-qa");
+  document.getElementById("qa-q").value = "";
+  document.getElementById("qa-a").value = "";
+}
+function removeQA(i) { qaList.splice(i, 1); renderQAList(); }
+
+// ─── ATS ANALYZER ────────────────────────────────────────────────────────────
+async function loadBaseResume() {
+  const r = await get("/resume");
+  if (r && r.content) document.getElementById("a-resume").value = r.content;
+}
+
+async function runAnalyzer() {
+  const jd = document.getElementById("a-jd").value;
+  const resume = document.getElementById("a-resume").value;
+  if (!jd || !resume) { alert("Paste both job description and resume"); return; }
+  const r = await post("/analyze", { resume, job_description: jd });
+  if (!r) return;
+  document.getElementById("analyzer-result").style.display = "block";
+  const col = r.total >= 90 ? "var(--grn)" : r.total >= 70 ? "var(--yel)" : "var(--red)";
+  document.getElementById("ring-num").textContent = r.total;
+  document.getElementById("ring-num").style.color = col;
+  const circ = document.getElementById("ring-circ");
+  circ.style.stroke = col;
+  circ.style.strokeDashoffset = 314.2 * (1 - r.total / 100);
+  const bd = r.breakdown || {};
+  [["kw",bd.keyword_match],["sk",bd.tech_skills],["st",bd.structure],["im",bd.impact]].forEach(([id,val])=>{
+    document.getElementById("bd-"+id).textContent = (val||0)+"%";
+    document.getElementById("fill-"+id).style.width = (val||0)+"%";
+  });
+  document.getElementById("a-matched").innerHTML = (r.matched_keywords||[]).map(k=>`<span class="pill pill-m">${esc(k)}</span>`).join("");
+  document.getElementById("a-missing").innerHTML = (r.missing_keywords||[]).map(k=>`<span class="pill pill-x">${esc(k)}</span>`).join("") || '<span class="text-sm text-mut">Great — all key terms matched!</span>';
+  document.getElementById("analyzer-sugs").innerHTML = (r.suggestions||[]).map(s=>`<div style="display:flex;gap:6px;margin-bottom:8px;font-size:.8rem;line-height:1.4">${s.icon} <span>${s.text}</span></div>`).join("");
+}
+
+function clearAnalyzer() {
+  document.getElementById("a-jd").value = "";
+  document.getElementById("a-resume").value = "";
+  document.getElementById("analyzer-result").style.display = "none";
+}
+
+// ─── GMAIL ───────────────────────────────────────────────────────────────────
+async function checkGmailStatus() {
+  const r = await get("/gmail/status");
+  const dot = document.getElementById("gmail-dot");
+  const lbl = document.getElementById("gmail-label");
+  if (r && r.connected) {
+    dot.classList.add("connected");
+    lbl.textContent = "Gmail: Connected";
+  } else {
+    dot.classList.remove("connected");
+    lbl.textContent = "Gmail: Not connected";
+  }
+}
+
+async function connectGmail() {
+  alert("Opening Gmail OAuth in browser...\n\nA browser window will open — sign in with tirthshah422@gmail.com and grant access.");
+  const r = await post("/gmail/authorize");
+  if (r && r.success) {
+    alert("✅ Gmail connected! The bot will now auto-detect application confirmations and interview invites.");
+    checkGmailStatus();
+  } else {
+    alert("Gmail connection failed.\n\nMake sure you've placed your Google credentials.json in the project root.\nSee README.md → Gmail Setup for instructions.");
+  }
+}
+
+async function scanGmail() {
+  const btn = document.getElementById("scan-btn");
+  btn.textContent = "Scanning...";
+  btn.disabled = true;
+  const r = await post("/gmail/scan");
+  btn.textContent = "📬 Scan Inbox";
+  btn.disabled = false;
+  if (r) {
+    let msg = `Scanned inbox.\n• ${r.emails_found} job-related emails found\n• ${r.updates_applied} application statuses updated`;
+    if (r.emails && r.emails.length) {
+      msg += "\n\nLatest emails:";
+      r.emails.slice(0,5).forEach(e => { msg += `\n• [${e.type}] ${e.company || "?"}: ${e.subject}`; });
+    }
+    alert(msg);
+    if (document.getElementById("tab-apps").classList.contains("active")) loadApps();
+  }
+}
+
+// ─── UTILITIES ───────────────────────────────────────────────────────────────
+function v(id) { return document.getElementById(id).value; }
+function esc(s) { return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/`/g,"&#96;"); }
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function statusBadge(s) { const c = STATUS_CFG[s]; return c ? `<span class="badge ${c.badge}">${c.label}</span>` : s; }
+function scoreChip(n) {
+  if (!n) return "—";
+  const col = n >= 90 ? "var(--grn)" : n >= 70 ? "var(--yel)" : "var(--red)";
+  return `<span style="color:${col};font-weight:700">${n}</span>`;
+}
+function fmtDate(iso) {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" });
+}
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => alert("Copied to clipboard!"));
+}
+
+document.querySelectorAll(".modal-ov").forEach(m => {
+  m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); });
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") document.querySelectorAll(".modal-ov.open").forEach(m => m.classList.remove("open"));
+});
+document.getElementById("resume-text").addEventListener("input", updateWordCount);
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+(async () => {
+  await checkGmailStatus();
+  loadDashboard();
+})();
+</script>
+</body>
+</html>
